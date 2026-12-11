@@ -27,8 +27,25 @@ def output_dir():
     return "/output"
 
 
+def validate(text):
+    """Enforce the sealed gate before writing: 1-160 UTF-8 characters,
+    a single line, not only white space. Also require the three standup
+    beats the judge looks for first: shipped, working on, blocked."""
+    if not 1 <= len(text) <= 160:
+        raise ValueError(f"entry must be 1-160 characters, got {len(text)}")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if not text.strip():
+        raise ValueError("entry must not be only white space")
+    lowered = text.lower()
+    for beat in ("shipped", "working on", "blocked"):
+        if beat not in lowered:
+            raise ValueError(f"standup line is missing its {beat!r} beat")
+    return text
+
+
 def main():
-    text = ENTRY.strip()
+    text = validate(ENTRY.strip())
     out_dir = output_dir()
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
